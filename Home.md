@@ -123,3 +123,7 @@ public class HomeController : Controller
     }
 }
 ```
+
+## ASP.NET Core
+
+See [ASP.NET Core](https://github.com/TFeatureManagement/TFeatureManagement/wiki/ASP.NET-Core) for more information on usages specific to ASP.NET Core.
