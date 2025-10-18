@@ -28,43 +28,48 @@ public enum Feature
     
 ### Service Registration
 
-Feature flags rely on .NET Core dependency injection. We can register the feature management services using standard conventions.
+TFeatureManagement can be used with .NET Core dependency injection. The following code shows how to register feature management services.
 
-For a .NET Core Application:
+For a .NET Core Console Application:
 
 ``` C#
+using Microsoft.Extensions.Hosting;
 using TFeatureManagement.DependencyInjection;
-using Microsoft.FeatureManagement.FeatureFilters;
 
-public class Startup
-{
-  public void ConfigureServices(IServiceCollection services)
-  {
-      services.AddFeatureManagement<Feature>()
-              .AddFeatureFilter<PercentageFilter>()
-              .AddFeatureFilter<TimeWindowFilter>();
-  }
-}
+var builder = Host.CreateApplicationBuilder(args);
+
+builder.Services.AddFeatureManagement<Feature>();
 ```
 
 For an ASP.NET Core Application:
 
 ``` C#
 using TFeatureManagement.AspNetCore.DependencyInjection;
-using Microsoft.FeatureManagement.FeatureFilters;
 
-public class Startup
-{
-  public void ConfigureServices(IServiceCollection services)
-  {
-      services.AddFeatureManagement<Feature>()
-              .AddFeatureFilter<PercentageFilter>()
-              .AddFeatureFilter<TimeWindowFilter>();
-  }
-}
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddFeatureManagement<Feature>();
 ```
 
-**Note:** TFeatureManagement supports all built-in Microsoft.FeatureManagement feature filters.
+### Dependency Injection
+
+TFeatureManagement services can be obtained through standard dependency injection when using with .NET Core dependency injection.
+
+``` C#
+public class HomeController : Controller
+{
+    private readonly IFeatureManager<Feature> _featureManager;
+    private readonly IFeatureVariantManager<Feature> _featureVariantManager;
+    
+    public HomeController(
+        IFeatureManager<Feature> featureManager
+        IFeatureVariantManager<Feature> featureVariantManager)
+    {
+        _featureManager = featureManager;
+        _featureVariantManager = featureVariantManager;
+    }
+}
+```
 
 ## Consumption
 
@@ -96,31 +101,34 @@ if (await featureManager.IsEnabledAsync(Feature.FeatureX, Feature.FeatureY))
 }
 ```
 
-The above example checks whether all the features are enabled, but the method can also be used to checked whether any of features are enabled.
+The above example checks whether all the features are enabled, but the `IFeatureManager<TFeature>`'s `IsEnabledAsync` method also allows specifying a [RequirementType](https://github.com/TFeatureManagement/TFeatureManagement/blob/main/src/TFeatureManagement.Abstractions/RequirementType.cs) to specify which features in the given set should be required to be enabled for the set to be considered enabled.
 
 ``` C#
 …
 IFeatureManager<Feature> featureManager;
 …
+// Check whether any of the features are enabled.
 if (await featureManager.IsEnabledAsync(RequirementType.Any, Feature.FeatureX, Feature.FeatureY))
 {
     // Do something
 }
-```
 
-### Dependency Injection
-
-When using the feature management library with MVC, the `IFeatureManager<TFeature>` can be obtained through dependency injection.
-
-``` C#
-public class HomeController : Controller
+// Check whether all of the features are enabled.
+if (await featureManager.IsEnabledAsync(RequirementType.All, Feature.FeatureX, Feature.FeatureY))
 {
-    private readonly IFeatureManager<Feature> _featureManager;
-    
-    public HomeController(IFeatureManager<Feature> featureManager)
-    {
-        _featureManager = featureManager;
-    }
+    // Do something
+}
+
+// Check whether not any of the features are enabled (none are enabled).
+if (await featureManager.IsEnabledAsync(RequirementType.NotAny, Feature.FeatureX, Feature.FeatureY))
+{
+    // Do something
+}
+
+// Check whether not all of the features are enabled (any are disabled).
+if (await featureManager.IsEnabledAsync(RequirementType.NotAll, Feature.FeatureX, Feature.FeatureY))
+{
+    // Do something
 }
 ```
 
