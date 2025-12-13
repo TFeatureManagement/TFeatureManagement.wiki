@@ -136,9 +136,9 @@ if (await featureManager.IsEnabledAsync(RequirementType.NotAll, Feature.FeatureX
 
 Using enums for features introduces some performance considerations / issues when performing certain operations on enum values. Specifically, using ToString() on an enum value is a relatively slow operation. Prior to Version 2, TFeatureManagement called ToString() on enum values in various places when calling through to the Microsoft.FeatureManagement classes and thus suffered the performance hit of using ToString(). Version 2 replaced those calls of ToString() with calls to a new IFeatureNameProvider interface and a default implementation of the interface. This allowed for a more performant means of getting the string representation of a feature. The current default implementation is still not the most performant means, but significantly improves performance over using ToString() and is the best implementation without requiring code generation (this may come in the future). The IFeatureNameProvider interface allows consumers of TFeatureManagement to implement their own custom more performant implementations if desired.
 
-Andrew Lock has a good article on enum performance which can be found [here](https://andrewlock.net/netescapades-enumgenerators-a-source-generator-for-enum-performance/).
-
-
+The following are some good articles on enum performance (including libraries to address performance issues):
+- https://www.meziantou.net/caching-enum-tostring-to-improve-performance.htm (TFeatureManagement uses the typed dictionary approach from this article)
+- https://andrewlock.net/netescapades-enumgenerators-a-source-generator-for-enum-performance/
 
 ## ASP.NET Core
 
